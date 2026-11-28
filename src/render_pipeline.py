@@ -217,7 +217,7 @@ def main():
     ], check=True)
 
     # 6. Upload final MP4 to the channel's RENDERS_FINAL subfolder (or channel folder)
-    target_folder_id = manifest["output_channel_folder_id"]
+    target_folder_id = str(manifest["output_channel_folder_id"]).strip()
     query = f"'{target_folder_id}' in parents and name='RENDERS_FINAL' and mimeType='application/vnd.google-apps.folder' and trashed=false"
     res = drive.files().list(q=query, fields="files(id)").execute().get("files", [])
     upload_parent_id = res[0]["id"] if res else target_folder_id
