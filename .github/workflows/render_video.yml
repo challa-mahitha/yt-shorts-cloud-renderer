@@ -1,0 +1,42 @@
+name: Cloud 2.5D Video Renderer
+
+on:
+  workflow_dispatch:
+    inputs:
+      content_id:
+        description: 'Content ID (e.g. TECH-0001)'
+        required: true
+        type: string
+      manifest_file_id:
+        description: 'Google Drive File ID of validated JSON manifest'
+        required: true
+        type: string
+
+concurrency:
+  group: video-render-queue
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verify FFmpeg & Install Python dependencies
+        run: |
+          ffmpeg -version
+          pip install -r requirements.txt
+
+      - name: Execute 2.5D Hybrid Render Pipeline
+        env:
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+          MANIFEST_FILE_ID: ${{ github.event.inputs.manifest_file_id }}
+        run: |
+          python src/render_pipeline.py
