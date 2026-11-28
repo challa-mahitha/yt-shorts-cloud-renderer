@@ -44,8 +44,20 @@ def normalize_image(img_path: str, out_path: str, is_bg: bool):
     img.save(out_path, "PNG")
     return out_path
 
-async def generate_tts(text: str, voice_id: str, pitch: str, rate: str, out_mp3: str):
-    communicate = edge_tts.Communicate(text=text, voice=voice_id, pitch=pitch, rate=rate)
+async def generate_tts(text: str, voice_id: str, pitch, rate, out_mp3: str):
+    pitch_str = str(pitch).strip() if pitch is not None else "+0Hz"
+    if not pitch_str.startswith(("+", "-")):
+        pitch_str = f"+{pitch_str}"
+    if not pitch_str.endswith("Hz"):
+        pitch_str = f"{pitch_str}Hz"
+
+    rate_str = str(rate).strip() if rate is not None else "+0%"
+    if not rate_str.startswith(("+", "-")):
+        rate_str = f"+{rate_str}"
+    if not rate_str.endswith("%"):
+        rate_str = f"{rate_str}%"
+
+    communicate = edge_tts.Communicate(text=text, voice=str(voice_id), pitch=pitch_str, rate=rate_str)
     await communicate.save(out_mp3)
 
 def format_ass_time(seconds: float) -> str:
