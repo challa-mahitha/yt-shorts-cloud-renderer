@@ -57,8 +57,14 @@ async def generate_tts(text: str, voice_id: str, pitch, rate, out_mp3: str):
     if not rate_str.endswith("%"):
         rate_str = f"{rate_str}%"
 
-    communicate = edge_tts.Communicate(text=text, voice=str(voice_id), pitch=pitch_str, rate=rate_str)
-    await communicate.save(out_mp3)
+    try:
+        communicate = edge_tts.Communicate(text=text, voice=str(voice_id), pitch=pitch_str, rate=rate_str)
+        await communicate.save(out_mp3)
+    except Exception as e:
+        print(f"WARNING: edge-tts failed ({e}), falling back to offline espeak-ng...")
+        wav_path = out_mp3.replace(".mp3", ".wav")
+        subprocess.run(["espeak-ng", "-s", "155", "-w", wav_path, text], check=True)
+        subprocess.run(["ffmpeg", "-y", "-i", wav_path, "-c:a", "libmp3lame", "-q:a", "4", out_mp3], check=True)
 
 def format_ass_time(seconds: float) -> str:
     hrs = int(seconds // 3600)
